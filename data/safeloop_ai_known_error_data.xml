@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="known_error_access" model="safeloop.ai.known.error">
+        <field name="name">Accès refusé à un document</field>
+        <field name="application">Général</field>
+        <field name="keywords">not allowed to access,not allowed to modify,not allowed to create,not allowed to delete,accès refusé,pas autorisé,access error,vous n'êtes pas autorisé</field>
+        <field name="message_example">You are not allowed to modify 'Sales Order' (sale.order) records.</field>
+        <field name="causes">1. L'utilisateur n'a pas le groupe requis (par ex. Ventes / Utilisateur).
+2. Une règle d'accès limite le document (documents d'une autre société, documents d'un autre commercial).
+3. La société du document n'est pas cochée dans le sélecteur de sociétés.</field>
+        <field name="solution">1. Vérifier la société sélectionnée en haut à droite et cocher la société du document.
+2. Si le problème persiste, demander à un administrateur : Paramètres > Utilisateurs > votre fiche > onglet Droits d'accès, et ajouter le groupe de l'application concernée.</field>
+    </record>
+
+    <record id="known_error_company" model="safeloop.ai.known.error">
+        <field name="name">Incohérence de sociétés</field>
+        <field name="application">Général</field>
+        <field name="keywords">incompatible companies,belong to different companies,autre société,sociétés incompatibles,company inconsistencies,does not belong to</field>
+        <field name="message_example">Incompatible companies on records: 'S00012' belongs to company 'SafeLoop Tanger' and 'Warehouse' belongs to another company.</field>
+        <field name="causes">Le document utilise un élément (entrepôt, journal, taxe, emplacement, liste de prix, client restreint) qui appartient à une autre société. Fréquent chez SafeLoop car certains entrepôts (Nador, et des doublons Tanger/Agadir/Dakhla) sont rattachés au siège de Rabat et non à la filiale.</field>
+        <field name="solution">1. Ouvrir le document et repérer l'élément cité dans le message.
+2. Le remplacer par un élément de la même société que le document.
+3. Si l'élément est mal configuré (ex. entrepôt rattaché au siège), un responsable doit corriger sa société dans Inventaire > Configuration > Entrepôts.</field>
+    </record>
+
+    <record id="known_error_required" model="safeloop.ai.known.error">
+        <field name="name">Champ obligatoire manquant</field>
+        <field name="application">Général</field>
+        <field name="keywords">missing required,required fields,champs obligatoires,champ obligatoire,invalid fields,mandatory</field>
+        <field name="message_example">The following fields are invalid: Customer</field>
+        <field name="causes">Un champ obligatoire n'est pas rempli (client, produit, date, compte…).</field>
+        <field name="solution">Remplir les champs entourés en rouge dans le formulaire, puis enregistrer à nouveau.</field>
+    </record>
+
+    <record id="known_error_no_account" model="safeloop.ai.known.error">
+        <field name="name">Compte de revenus ou de charges manquant</field>
+        <field name="application">Facturation</field>
+        <field name="keywords">no income account,no expense account,account is missing,compte de revenus,compte de charges,missing account,define an account</field>
+        <field name="message_example">There is no income account defined for this product.</field>
+        <field name="causes">Ni le produit ni sa catégorie n'ont de compte de revenus (vente) ou de charges (achat), ou le plan comptable de la société n'est pas installé.</field>
+        <field name="solution">1. Ouvrir la fiche produit > onglet Comptabilité et renseigner le compte de revenus/charges.
+2. Ou le définir sur la catégorie de produit (Inventaire > Configuration > Catégories de produits).
+3. Pour une nouvelle filiale, vérifier que le plan comptable est installé (Comptabilité > Configuration > Paramètres).</field>
+    </record>
+
+    <record id="known_error_journal" model="safeloop.ai.known.error">
+        <field name="name">Aucun journal trouvé</field>
+        <field name="application">Facturation</field>
+        <field name="keywords">no journal,journal could be found,aucun journal,please define an accounting sales journal,define a journal</field>
+        <field name="message_example">No journal could be found in company SafeLoop Dakhla for any of those types: sale</field>
+        <field name="causes">La société n'a pas de journal de ventes (ou d'achats) : plan comptable non installé pour cette filiale.</field>
+        <field name="solution">Un administrateur doit installer le plan comptable de la filiale (Facturation > Configuration > Paramètres > Localisation fiscale) ou créer le journal manquant (Facturation > Configuration > Journaux).</field>
+    </record>
+
+    <record id="known_error_stock_unavailable" model="safeloop.ai.known.error">
+        <field name="name">Stock insuffisant pour valider une livraison</field>
+        <field name="application">Inventaire</field>
+        <field name="keywords">not enough,insufficient quantity,quantité insuffisante,not available,pas disponible,reserved quantity,cannot validate</field>
+        <field name="message_example">You cannot validate a transfer if no quantities are reserved nor done.</field>
+        <field name="causes">1. Le produit n'est pas en stock dans l'emplacement source de l'entrepôt.
+2. Le stock existe mais dans un autre emplacement ou un autre entrepôt (doublons d'entrepôts).
+3. Aucune quantité n'a été saisie dans les opérations.</field>
+        <field name="solution">1. Cliquer sur « Vérifier la disponibilité ».
+2. Contrôler le stock du produit par emplacement (demander à SafeLoop AI « stock du produit X »).
+3. Si le stock est ailleurs, faire un transfert interne ou changer l'emplacement source ; sinon attendre la réception.</field>
+    </record>
+
+    <record id="known_error_lot" model="safeloop.ai.known.error">
+        <field name="name">Numéro de lot ou de série obligatoire</field>
+        <field name="application">Inventaire</field>
+        <field name="keywords">lot/serial number,serial number,numéro de lot,numéro de série,you need to supply a lot</field>
+        <field name="message_example">You need to supply a Lot/Serial number for product: Support métallique</field>
+        <field name="causes">Le produit est suivi par lot ou par numéro de série et aucun numéro n'a été saisi.</field>
+        <field name="solution">Ouvrir les opérations détaillées du transfert (icône liste sur la ligne) et saisir ou sélectionner le lot / numéro de série, puis valider.</field>
+    </record>
+
+    <record id="known_error_uom" model="safeloop.ai.known.error">
+        <field name="name">Unités de mesure incompatibles</field>
+        <field name="application">Inventaire</field>
+        <field name="keywords">unit of measure,uom,unité de mesure,conversion between units,different category</field>
+        <field name="message_example">The unit of measure Units defined on the order line doesn't belong to the same category as the unit of measure kg defined on the product.</field>
+        <field name="causes">L'unité choisie sur la ligne n'est pas de la même catégorie que celle du produit (pièces contre kilogrammes).</field>
+        <field name="solution">Choisir sur la ligne une unité de la même catégorie que celle du produit, ou corriger l'unité de la fiche produit si elle est fausse.</field>
+    </record>
+
+    <record id="known_error_pricelist" model="safeloop.ai.known.error">
+        <field name="name">Liste de prix ou devise incohérente</field>
+        <field name="application">Ventes</field>
+        <field name="keywords">pricelist,liste de prix,currency,devise</field>
+        <field name="message_example">The pricelist currency must match the company currency.</field>
+        <field name="causes">La liste de prix appartient à une autre société ou utilise une devise différente.</field>
+        <field name="solution">Dans le devis, choisir une liste de prix de la société et de la devise du document (onglet Autres informations), puis cliquer sur « Mettre à jour les prix ».</field>
+    </record>
+
+    <record id="known_error_locked" model="safeloop.ai.known.error">
+        <field name="name">Document verrouillé ou déjà validé</field>
+        <field name="application">Général</field>
+        <field name="keywords">locked,verrouillé,cannot modify a posted,already posted,déjà validé,cannot be modified,is not in draft</field>
+        <field name="message_example">You cannot modify a posted entry of this journal.</field>
+        <field name="causes">Le document est validé ou verrouillé : il ne peut plus être modifié directement.</field>
+        <field name="solution">1. Facture validée : créer un avoir, ou « Remettre en brouillon » si vous en avez le droit.
+2. Commande verrouillée : un responsable peut la déverrouiller (bouton « Déverrouiller »).</field>
+    </record>
+
+    <record id="known_error_lock_date" model="safeloop.ai.known.error">
+        <field name="name">Date antérieure à la date de verrouillage</field>
+        <field name="application">Facturation</field>
+        <field name="keywords">lock date,date de verrouillage,prior to and inclusive of the lock date,période clôturée</field>
+        <field name="message_example">You cannot add/modify entries prior to and inclusive of the lock date.</field>
+        <field name="causes">La date de la pièce tombe dans une période comptable clôturée.</field>
+        <field name="solution">Utiliser une date postérieure à la date de verrouillage, ou demander au comptable de modifier les dates de verrouillage.</field>
+    </record>
+
+    <record id="known_error_tax" model="safeloop.ai.known.error">
+        <field name="name">Taxe d'une autre société ou mal configurée</field>
+        <field name="application">Facturation</field>
+        <field name="keywords">tax,taxe,taxes</field>
+        <field name="message_example">The tax 'TVA 20%' belongs to another company.</field>
+        <field name="causes">La fiche produit propose une taxe définie pour une autre société, ou la taxe n'a pas de compte de taxe.</field>
+        <field name="solution">Sur la ligne, choisir la taxe de la société du document. Sur la fiche produit, définir une taxe par société (onglet Comptabilité ou Ventes).</field>
+    </record>
+
+    <record id="known_error_partner_address" model="safeloop.ai.known.error">
+        <field name="name">Adresse ou pays du client manquant</field>
+        <field name="application">Ventes</field>
+        <field name="keywords">address,adresse,country,pays,partner,contact</field>
+        <field name="message_example">The partner has no country, which is required for the fiscal position.</field>
+        <field name="causes">La fiche du client est incomplète (rue, ville, pays), ce qui bloque la position fiscale, la livraison ou la facture électronique.</field>
+        <field name="solution">Ouvrir la fiche du client (Contacts) et compléter l'adresse et le pays, puis revenir au document.</field>
+    </record>
+
+    <record id="known_error_approval" model="safeloop.ai.known.error">
+        <field name="name">Commande fournisseur en attente d'approbation</field>
+        <field name="application">Achats</field>
+        <field name="keywords">to approve,approval,approbation,à approuver</field>
+        <field name="message_example">La commande reste à l'état « À approuver ».</field>
+        <field name="causes">Le montant dépasse le seuil d'approbation à deux niveaux défini dans les paramètres des Achats.</field>
+        <field name="solution">Un responsable des achats doit ouvrir la commande et cliquer sur « Approuver la commande ».</field>
+    </record>
+
+    <record id="known_error_route" model="safeloop.ai.known.error">
+        <field name="name">Aucune règle de réapprovisionnement trouvée</field>
+        <field name="application">Inventaire</field>
+        <field name="keywords">no rule has been found,route,règle,procurement,réapprovisionnement</field>
+        <field name="message_example">No rule has been found to replenish "Support métallique" in "TNG/Stock".</field>
+        <field name="causes">Le produit n'a pas de route (Acheter / Fabriquer) valable pour cet entrepôt, ou l'entrepôt appartient à une autre société que les routes.</field>
+        <field name="solution">Sur la fiche produit, onglet Inventaire, cocher la route Acheter ou Fabriquer ; vérifier que l'entrepôt et ses routes appartiennent à la même société.</field>
+    </record>
+</odoo>

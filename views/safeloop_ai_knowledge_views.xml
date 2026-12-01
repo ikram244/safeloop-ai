@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============ Documents internes (phase 4) ============ -->
+    <record id="safeloop_ai_document_view_list" model="ir.ui.view">
+        <field name="name">safeloop.ai.document.list</field>
+        <field name="model">safeloop.ai.document</field>
+        <field name="arch" type="xml">
+            <list string="Documents internes" decoration-danger="state == 'error'" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="category"/>
+                <field name="filename"/>
+                <field name="group_ids" widget="many2many_tags"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="chunk_count"/>
+                <field name="state" widget="badge" decoration-success="state == 'indexed'" decoration-danger="state == 'error'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_document_view_form" model="ir.ui.view">
+        <field name="name">safeloop.ai.document.form</field>
+        <field name="model">safeloop.ai.document</field>
+        <field name="arch" type="xml">
+            <form string="Document interne">
+                <header>
+                    <button name="action_index" type="object" string="Réindexer" class="btn-secondary"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ex. Procédure de demande d'achat"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="error_message" readonly="True"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="file" filename="filename"/>
+                            <field name="filename" invisible="True"/>
+                            <field name="category"/>
+                        </group>
+                        <group>
+                            <field name="group_ids" widget="many2many_tags"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="char_count"/>
+                            <field name="active" invisible="True"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="À quoi sert ce document ?"/>
+                    <notebook>
+                        <page string="Passages indexés" name="chunks">
+                            <field name="chunk_ids" readonly="True">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="section"/>
+                                    <field name="content"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_document_action" model="ir.actions.act_window">
+        <field name="name">Documents internes</field>
+        <field name="res_model">safeloop.ai.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Ajoutez vos procédures, guides et règlements</p>
+            <p>Formats acceptés : PDF (avec du texte), Word (.docx), texte et Markdown.
+               SafeLoop AI s'en servira pour répondre et citera ses sources.</p>
+        </field>
+    </record>
+
+    <!-- ============ Erreurs connues (phase 3) ============ -->
+    <record id="safeloop_ai_known_error_view_list" model="ir.ui.view">
+        <field name="name">safeloop.ai.known.error.list</field>
+        <field name="model">safeloop.ai.known.error</field>
+        <field name="arch" type="xml">
+            <list string="Erreurs connues">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="application"/>
+                <field name="keywords"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_known_error_view_form" model="ir.ui.view">
+        <field name="name">safeloop.ai.known.error.form</field>
+        <field name="model">safeloop.ai.known.error</field>
+        <field name="arch" type="xml">
+            <form string="Erreur connue">
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="application"/>
+                        <field name="keywords"/>
+                        <field name="message_example"/>
+                        <field name="active" invisible="True"/>
+                    </group>
+                    <group string="Causes possibles"><field name="causes" nolabel="1" colspan="2"/></group>
+                    <group string="Solution"><field name="solution" nolabel="1" colspan="2"/></group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_known_error_action" model="ir.actions.act_window">
+        <field name="name">Erreurs connues</field>
+        <field name="res_model">safeloop.ai.known.error</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ============ Alertes (phase 5) ============ -->
+    <record id="safeloop_ai_alert_rule_view_list" model="ir.ui.view">
+        <field name="name">safeloop.ai.alert.rule.list</field>
+        <field name="model">safeloop.ai.alert.rule</field>
+        <field name="arch" type="xml">
+            <list string="Règles d'alerte">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="alert_type"/>
+                <field name="threshold_days"/>
+                <field name="open_alert_count"/>
+                <field name="last_run"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_alert_rule_view_form" model="ir.ui.view">
+        <field name="name">safeloop.ai.alert.rule.form</field>
+        <field name="model">safeloop.ai.alert.rule</field>
+        <field name="arch" type="xml">
+            <form string="Règle d'alerte">
+                <header>
+                    <button name="action_run" type="object" string="Vérifier maintenant" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="is_available">
+                        L'application nécessaire à cette règle n'est pas installée : elle ne déclenchera rien.
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Condition">
+                            <field name="alert_type"/>
+                            <field name="threshold_days" invisible="alert_type == 'stock_low'"/>
+                            <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"/>
+                            <field name="is_available" invisible="True"/>
+                        </group>
+                        <group string="Destinataires">
+                            <field name="recipient_user_ids" widget="many2many_tags"/>
+                            <field name="recipient_group_ids" widget="many2many_tags"/>
+                            <field name="notify_by_activity"/>
+                            <field name="last_run"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Chaque destinataire ne reçoit que les alertes portant sur des documents qu'il a le droit de lire.
+                        Une alerte se ferme toute seule quand la situation est réglée.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_alert_rule_action" model="ir.actions.act_window">
+        <field name="name">Règles d'alerte</field>
+        <field name="res_model">safeloop.ai.alert.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
+    <record id="safeloop_ai_alert_view_list" model="ir.ui.view">
+        <field name="name">safeloop.ai.alert.list</field>
+        <field name="model">safeloop.ai.alert</field>
+        <field name="arch" type="xml">
+            <list string="Alertes" create="False" decoration-muted="state != 'open'">
+                <field name="create_date" string="Date"/>
+                <field name="name"/>
+                <field name="message"/>
+                <field name="rule_id"/>
+                <field name="user_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge" decoration-warning="state == 'open'" decoration-success="state != 'open'"/>
+                <button name="action_open_record" type="object" string="Ouvrir"/>
+                <button name="action_done" type="object" string="Traitée" invisible="state != 'open'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_alert_view_search" model="ir.ui.view">
+        <field name="name">safeloop.ai.alert.search</field>
+        <field name="model">safeloop.ai.alert</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="rule_id"/>
+                <filter name="open" string="À traiter" domain="[('state', '=', 'open')]"/>
+                <filter name="mine" string="Mes alertes" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_rule" string="Règle" context="{'group_by': 'rule_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_alert_action" model="ir.actions.act_window">
+        <field name="name">Alertes</field>
+        <field name="res_model">safeloop.ai.alert</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_open': 1, 'search_default_mine': 1}</field>
+    </record>
+
+    <!-- ============ Actions assistées (phase 6) ============ -->
+    <record id="safeloop_ai_action_view_list" model="ir.ui.view">
+        <field name="name">safeloop.ai.action.list</field>
+        <field name="model">safeloop.ai.action</field>
+        <field name="arch" type="xml">
+            <list string="Actions proposées" create="False" edit="False">
+                <field name="create_date" string="Date"/>
+                <field name="name"/>
+                <field name="action_type"/>
+                <field name="user_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'failed'"/>
+                <field name="result_name"/>
+                <button name="action_open_result" type="object" string="Ouvrir" invisible="not result_model"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_action_view_form" model="ir.ui.view">
+        <field name="name">safeloop.ai.action.form</field>
+        <field name="model">safeloop.ai.action</field>
+        <field name="arch" type="xml">
+            <form string="Action proposée" create="False" edit="False">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="action_type"/>
+                            <field name="user_id"/>
+                            <field name="executed_at"/>
+                        </group>
+                        <group>
+                            <field name="result_name"/>
+                            <field name="error_message" invisible="not error_message"/>
+                        </group>
+                    </group>
+                    <field name="summary"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_action_action" model="ir.actions.act_window">
+        <field name="name">Actions proposées</field>
+        <field name="res_model">safeloop.ai.action</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

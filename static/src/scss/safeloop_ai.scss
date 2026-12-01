@@ -1,0 +1,139 @@
+.o_safeloop_chat_action {
+    background: var(--o-view-background-color, #fff);
+}
+
+.o_safeloop_chat {
+    min-height: 0;
+
+    .o_safeloop_history {
+        width: 280px;
+        min-width: 220px;
+        background: var(--o-gray-100, #f8f9fa);
+
+        .o_safeloop_history_item {
+            cursor: pointer;
+            border-left: 3px solid transparent;
+
+            &:hover {
+                background: var(--o-gray-200, #e9ecef);
+            }
+            &.active {
+                border-left-color: var(--o-action, #714b67);
+                background: var(--o-gray-200, #e9ecef);
+                font-weight: 600;
+            }
+            .o_safeloop_archive {
+                visibility: hidden;
+            }
+            &:hover .o_safeloop_archive {
+                visibility: visible;
+            }
+        }
+    }
+
+    .o_safeloop_main {
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .o_safeloop_messages {
+        min-height: 0;
+    }
+
+    .o_safeloop_message {
+        display: flex;
+
+        .o_safeloop_bubble {
+            max-width: 85%;
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.75rem;
+            overflow-wrap: anywhere;
+        }
+
+        &.o_safeloop_user {
+            justify-content: flex-end;
+
+            .o_safeloop_bubble {
+                background: var(--o-action, #714b67);
+                color: #fff;
+                white-space: pre-wrap;
+            }
+        }
+        &.o_safeloop_assistant .o_safeloop_bubble {
+            background: var(--o-gray-100, #f1f3f5);
+        }
+        &.o_safeloop_error .o_safeloop_bubble {
+            background: rgba(var(--danger-rgb, 220, 53, 69), 0.1);
+            color: var(--danger, #dc3545);
+            white-space: pre-wrap;
+        }
+    }
+
+    .o_safeloop_content {
+        p:last-child,
+        ul:last-child,
+        ol:last-child {
+            margin-bottom: 0;
+        }
+        pre {
+            background: var(--o-gray-200, #e9ecef);
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            white-space: pre-wrap;
+        }
+        .o_safeloop_table {
+            width: auto;
+            background: var(--o-view-background-color, #fff);
+        }
+    }
+
+    .o_safeloop_input {
+        resize: none;
+    }
+
+    &.o_safeloop_compact .o_safeloop_history {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        z-index: 2;
+    }
+}
+
+.o_safeloop_panel {
+    position: fixed;
+    top: var(--o-navbar-height, 46px);
+    right: 0;
+    bottom: 0;
+    width: min(440px, 100vw);
+    z-index: 1050;
+
+    .o_safeloop_chat {
+        position: relative;
+    }
+}
+
+.o_safeloop_systray {
+    cursor: pointer;
+}
+
+.o_safeloop_action {
+    background: var(--o-view-background-color, #fff);
+    border-left: 3px solid var(--o-action, #714b67);
+
+    &.o_safeloop_action_done {
+        border-left-color: var(--success, #28a745);
+    }
+    &.o_safeloop_action_failed {
+        border-left-color: var(--danger, #dc3545);
+    }
+    &.o_safeloop_action_refused {
+        opacity: 0.6;
+    }
+    .o_safeloop_action_summary {
+        white-space: pre-wrap;
+    }
+}
+
+.o_safeloop_ask_button {
+    margin-left: 0.5rem;
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="safeloop_ai.Systray">
+        <div class="o_nav_entry o_safeloop_systray" title="SafeLoop AI" role="button"
+             t-on-click="() => this.toggle()">
+            <i class="oi" data-icon="forum"/>
+            <span class="ms-1 d-none d-lg-inline">SafeLoop AI</span>
+        </div>
+    </t>
+</templates>

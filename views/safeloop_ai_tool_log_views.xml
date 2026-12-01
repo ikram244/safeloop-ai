@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="safeloop_ai_tool_log_view_list" model="ir.ui.view">
+        <field name="name">safeloop.ai.tool.log.list</field>
+        <field name="model">safeloop.ai.tool.log</field>
+        <field name="arch" type="xml">
+            <list string="Journal des outils" create="False" edit="False" delete="False">
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="tool_name"/>
+                <field name="success"/>
+                <field name="duration_ms"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_tool_log_view_form" model="ir.ui.view">
+        <field name="name">safeloop.ai.tool.log.form</field>
+        <field name="model">safeloop.ai.tool.log</field>
+        <field name="arch" type="xml">
+            <form string="Appel d'outil" create="False" edit="False" delete="False">
+                <sheet>
+                    <group>
+                        <field name="create_date"/>
+                        <field name="user_id"/>
+                        <field name="tool_name"/>
+                        <field name="success"/>
+                        <field name="duration_ms"/>
+                        <field name="arguments"/>
+                        <field name="result_summary"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_tool_log_view_search" model="ir.ui.view">
+        <field name="name">safeloop.ai.tool.log.search</field>
+        <field name="model">safeloop.ai.tool.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="tool_name"/>
+                <field name="user_id"/>
+                <filter name="failed" string="En erreur" domain="[('success', '=', False)]"/>
+                <group>
+                    <filter name="group_tool" string="Outil" context="{'group_by': 'tool_name'}"/>
+                    <filter name="group_user" string="Utilisateur" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_tool_log_action" model="ir.actions.act_window">
+        <field name="name">Journal des outils</field>
+        <field name="res_model">safeloop.ai.tool.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

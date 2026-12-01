@@ -1,0 +1,19 @@
+id,name,model_id,group_id/id,operation,domain
+access_conversation_own,SafeLoop AI: chacun gère ses conversations,safeloop.ai.conversation,group_safeloop_ai_user,crud,"[('user_id', '=', user.id)]"
+access_message_own,SafeLoop AI: messages de ses propres conversations,safeloop.ai.message,group_safeloop_ai_user,cr,"[('conversation_id.user_id', '=', user.id)]"
+access_provider_user,SafeLoop AI: lecture du fournisseur,safeloop.ai.provider,group_safeloop_ai_user,r,
+access_provider_admin,SafeLoop AI: gestion du fournisseur,safeloop.ai.provider,group_safeloop_ai_admin,crud,
+access_tool_log_own,SafeLoop AI: journal de ses propres appels,safeloop.ai.tool.log,group_safeloop_ai_user,r,"[('user_id', '=', user.id)]"
+access_tool_log_admin,SafeLoop AI: journal complet,safeloop.ai.tool.log,group_safeloop_ai_admin,r,
+access_known_error_user,SafeLoop AI: lecture des erreurs connues,safeloop.ai.known.error,group_safeloop_ai_user,r,
+access_known_error_manager,SafeLoop AI: gestion des erreurs connues,safeloop.ai.known.error,group_safeloop_ai_manager,crud,
+access_document_user,SafeLoop AI: documents autorisés,safeloop.ai.document,group_safeloop_ai_user,r,"['|', ('group_ids', '=', False), ('group_ids', 'in', user.all_group_ids.ids)]"
+access_document_manager,SafeLoop AI: gestion des documents,safeloop.ai.document,group_safeloop_ai_manager,crud,
+access_document_chunk_user,SafeLoop AI: passages des documents autorisés,safeloop.ai.document.chunk,group_safeloop_ai_user,r,"['|', ('document_id.group_ids', '=', False), ('document_id.group_ids', 'in', user.all_group_ids.ids)]"
+access_document_chunk_manager,SafeLoop AI: gestion des passages,safeloop.ai.document.chunk,group_safeloop_ai_manager,crud,
+access_alert_rule_user,SafeLoop AI: lecture des règles d'alerte,safeloop.ai.alert.rule,group_safeloop_ai_user,r,
+access_alert_rule_manager,SafeLoop AI: gestion des règles d'alerte,safeloop.ai.alert.rule,group_safeloop_ai_manager,crud,
+access_alert_own,SafeLoop AI: ses propres alertes,safeloop.ai.alert,group_safeloop_ai_user,ru,"[('user_id', '=', user.id)]"
+access_alert_manager,SafeLoop AI: toutes les alertes,safeloop.ai.alert,group_safeloop_ai_manager,crud,
+access_action_own,SafeLoop AI: ses propres actions proposées,safeloop.ai.action,group_safeloop_ai_user,cru,"[('user_id', '=', user.id)]"
+access_action_admin,SafeLoop AI: journal des actions,safeloop.ai.action,group_safeloop_ai_admin,r,

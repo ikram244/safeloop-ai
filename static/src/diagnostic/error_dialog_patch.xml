@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-inherit="web.WarningDialog" t-inherit-mode="extension">
+        <xpath expr="//t[@t-set-slot='footer']" position="inside">
+            <button class="btn btn-secondary o_safeloop_ask_button" t-on-click="() => this.askSafeLoop(false)">
+                <i class="oi me-1" data-icon="forum"/>Demander à SafeLoop AI
+            </button>
+        </xpath>
+    </t>
+    <t t-inherit="web.ErrorDialog" t-inherit-mode="extension">
+        <xpath expr="//t[@t-set-slot='footer']" position="inside">
+            <button class="btn btn-secondary o_safeloop_ask_button" t-on-click="() => this.askSafeLoop(true)">
+                <i class="oi me-1" data-icon="forum"/>Demander à SafeLoop AI
+            </button>
+        </xpath>
+    </t>
+</templates>

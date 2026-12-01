@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="safeloop_ai_provider_view_list" model="ir.ui.view">
+        <field name="name">safeloop.ai.provider.list</field>
+        <field name="model">safeloop.ai.provider</field>
+        <field name="arch" type="xml">
+            <list string="Fournisseurs d'IA">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="provider_type"/>
+                <field name="model_name"/>
+                <field name="has_api_key"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_provider_view_form" model="ir.ui.view">
+        <field name="name">safeloop.ai.provider.form</field>
+        <field name="model">safeloop.ai.provider</field>
+        <field name="arch" type="xml">
+            <form string="Fournisseur d'IA">
+                <header>
+                    <button name="action_test_connection" type="object" string="Tester la connexion"
+                            class="btn-primary"/>
+                    <button name="action_list_models" type="object" string="Lister les modèles"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ex. Groq"/></h1>
+                    </div>
+                    <group>
+                        <group string="Connexion">
+                            <field name="provider_type"/>
+                            <field name="base_url"/>
+                            <field name="model_name"/>
+                            <field name="api_key" password="True"
+                                   groups="safeloop_ai.group_safeloop_ai_admin"/>
+                            <field name="has_api_key"/>
+                        </group>
+                        <group string="Limites">
+                            <field name="timeout"/>
+                            <field name="max_tool_steps"/>
+                            <field name="rate_limit_per_hour"/>
+                            <field name="max_tokens"/>
+                            <field name="temperature"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Modèles disponibles chez ce fournisseur" invisible="not available_models">
+                        <field name="available_models" nolabel="1" colspan="2"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="safeloop_ai_provider_action" model="ir.actions.act_window">
+        <field name="name">Fournisseurs d'IA</field>
+        <field name="res_model">safeloop.ai.provider</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

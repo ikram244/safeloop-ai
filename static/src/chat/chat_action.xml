@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="safeloop_ai.ChatAction">
+        <div class="o_action o_safeloop_chat_action h-100">
+            <SafeLoopChatWindow compact="false"/>
+        </div>
+    </t>
+</templates>

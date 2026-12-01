@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="safeloop_ai.ChatWindow">
+        <div t-attf-class="o_safeloop_chat d-flex h-100 {{ this.props.compact ? 'o_safeloop_compact' : '' }}">
+            <!-- Historique des conversations -->
+            <aside t-if="this.state.showHistory" class="o_safeloop_history d-flex flex-column border-end">
+                <div class="p-2 border-bottom">
+                    <button class="btn btn-primary w-100" t-on-click="() => this.newConversation()">
+                        <i class="oi me-1" data-icon="add"/>Nouvelle conversation
+                    </button>
+                </div>
+                <div class="flex-grow-1 overflow-auto">
+                    <div t-if="!this.state.conversations.length" class="text-muted small p-3">
+                        Aucune conversation pour l'instant.
+                    </div>
+                    <t t-foreach="this.state.conversations" t-as="conv" t-key="conv.id">
+                        <div t-attf-class="o_safeloop_history_item d-flex align-items-center px-3 py-2 {{ conv.id === this.state.activeId ? 'active' : '' }}"
+                             t-on-click="() => this.openConversation(conv)">
+                            <span class="flex-grow-1 text-truncate" t-out="conv.name"/>
+                            <button class="btn btn-link btn-sm text-muted p-0 ms-2 o_safeloop_archive"
+                                    title="Archiver"
+                                    t-on-click.stop="() => this.archiveConversation(conv)">
+                                <i class="oi" data-icon="delete"/>
+                            </button>
+                        </div>
+                    </t>
+                </div>
+            </aside>
+
+            <!-- Conversation active -->
+            <section class="o_safeloop_main d-flex flex-column flex-grow-1">
+                <header class="o_safeloop_header d-flex align-items-center px-3 py-2 border-bottom">
+                    <button t-if="this.props.compact" class="btn btn-link btn-sm p-0 me-2"
+                            title="Historique" t-on-click="() => this.toggleHistory()">
+                        <i class="oi" data-icon="history"/>
+                    </button>
+                    <strong class="flex-grow-1 text-truncate"
+                            t-out="this.state.activeName or 'SafeLoop AI'"/>
+                    <button t-if="this.props.compact" class="btn btn-link btn-sm p-0 me-2"
+                            title="Nouvelle conversation" t-on-click="() => this.newConversation()">
+                        <i class="oi" data-icon="add"/>
+                    </button>
+                    <button t-if="this.props.onClose" class="btn btn-link btn-sm p-0"
+                            title="Fermer" t-on-click="() => this.props.onClose()">
+                        <i class="oi" data-icon="close"/>
+                    </button>
+                </header>
+
+                <div class="o_safeloop_messages flex-grow-1 overflow-auto p-3" t-ref="this.listRef">
+                    <div t-if="!this.state.messages.length" class="o_safeloop_welcome text-center text-muted mt-4">
+                        <div class="fs-4 mb-2">Bonjour, je suis SafeLoop AI.</div>
+                        <p>Posez-moi une question sur votre travail dans Odoo.</p>
+                        <div class="d-flex flex-column gap-2 align-items-center">
+                            <t t-foreach="this.suggestions" t-as="suggestion" t-key="suggestion">
+                                <button class="btn btn-outline-secondary btn-sm"
+                                        t-on-click="() => this.send(suggestion)" t-out="suggestion"/>
+                            </t>
+                        </div>
+                    </div>
+                    <t t-foreach="this.state.messages" t-as="message" t-key="message.id">
+                        <div t-attf-class="o_safeloop_message o_safeloop_{{ message.role }} mb-3">
+                            <div class="o_safeloop_bubble">
+                                <t t-if="message.role === 'error'">
+                                    <i class="oi me-1" data-icon="warning"/>
+                                </t>
+                                <div class="o_safeloop_content" t-out="this.renderContent(message)"/>
+                                <div t-if="message.sources and message.sources.length"
+                                     class="o_safeloop_sources small text-muted mt-1">
+                                    Sources : <t t-out="message.sources.join(', ')"/>
+                                </div>
+                                <t t-foreach="message.actions or []" t-as="action" t-key="action.id">
+                                    <div t-attf-class="o_safeloop_action card mt-2 o_safeloop_action_{{ action.state }}">
+                                        <div class="card-body p-2">
+                                            <div class="fw-bold" t-out="action.name"/>
+                                            <div class="small o_safeloop_action_summary" t-out="action.summary"/>
+                                            <div class="small text-muted mt-1" t-out="this.actionStateLabel(action.state)"/>
+                                            <div t-if="action.state === 'failed' and action.error" class="small text-danger" t-out="action.error"/>
+                                            <div class="mt-2 d-flex gap-2">
+                                                <t t-if="action.state === 'proposed'">
+                                                    <button class="btn btn-primary btn-sm" t-on-click="() => this.confirmAction(message, action)">Confirmer</button>
+                                                    <button class="btn btn-secondary btn-sm" t-on-click="() => this.refuseAction(message, action)">Refuser</button>
+                                                </t>
+                                                <button t-if="action.state === 'done' and action.result_model" class="btn btn-link btn-sm p-0"
+                                                        t-on-click="() => this.openActionResult(action)">
+                                                    Ouvrir <t t-out="action.result_name"/>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </t>
+                    <div t-if="this.state.loading" class="o_safeloop_message o_safeloop_assistant mb-3">
+                        <div class="o_safeloop_bubble text-muted">
+                            <span class="spinner-border spinner-border-sm me-2" role="status"/>
+                            SafeLoop AI réfléchit…
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="o_safeloop_footer border-top p-2">
+                    <div class="d-flex align-items-end gap-2">
+                        <textarea class="form-control o_safeloop_input" rows="2" t-ref="this.inputRef"
+                                  placeholder="Écrivez votre question… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)"
+                                  t-att-value="this.state.input"
+                                  t-att-disabled="this.state.loading"
+                                  t-on-input="(ev) => this.onInput(ev)"
+                                  t-on-keydown="(ev) => this.onKeydown(ev)"/>
+                        <button class="btn btn-primary" title="Envoyer"
+                                t-att-disabled="this.state.loading or !this.state.input.trim()"
+                                t-on-click="() => this.send()">
+                            <i class="oi" data-icon="send"/>
+                        </button>
+                    </div>
+                    <div class="small text-muted mt-1">
+                        SafeLoop AI peut se tromper : vérifiez les informations importantes.
+                    </div>
+                </footer>
+            </section>
+        </div>
+    </t>
+</templates>

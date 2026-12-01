@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="safeloop_ai.ChatPanel">
+        <div t-if="this.state.open" class="o_safeloop_panel shadow border-start bg-view">
+            <SafeLoopChatWindow t-key="this.state.sessionKey" compact="true" initialQuestion="this.state.question"
+                                getPageContext="this.getPageContext" onClose="this.close"/>
+        </div>
+    </t>
+</templates>

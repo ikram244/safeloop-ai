@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="ir_cron_safeloop_ai_alerts" model="ir.cron">
+        <field name="name">SafeLoop AI : vérification des alertes</field>
+        <field name="model_id" ref="model_safeloop_ai_alert_rule"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_run_all()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="active" eval="True"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="alert_rule_stock_low" model="safeloop.ai.alert.rule">
+            <field name="name">Stock sous le seuil de réapprovisionnement</field>
+            <field name="sequence">10</field>
+            <field name="alert_type">stock_low</field>
+            <field name="threshold_days">0</field>
+            <field name="recipient_group_ids" eval="[Command.link(ref('safeloop_ai.group_safeloop_ai_manager'))]"/>
+        </record>
+        <record id="alert_rule_sale_undelivered" model="safeloop.ai.alert.rule">
+            <field name="name">Commande client non livrée après 7 jours</field>
+            <field name="sequence">20</field>
+            <field name="alert_type">sale_undelivered</field>
+            <field name="threshold_days">7</field>
+            <field name="recipient_group_ids" eval="[Command.link(ref('safeloop_ai.group_safeloop_ai_manager'))]"/>
+        </record>
+        <record id="alert_rule_invoice_overdue" model="safeloop.ai.alert.rule">
+            <field name="name">Facture client échue et impayée</field>
+            <field name="sequence">30</field>
+            <field name="alert_type">invoice_overdue</field>
+            <field name="threshold_days">0</field>
+            <field name="recipient_group_ids" eval="[Command.link(ref('safeloop_ai.group_safeloop_ai_manager'))]"/>
+        </record>
+        <record id="alert_rule_quote_stale" model="safeloop.ai.alert.rule">
+            <field name="name">Devis sans réponse après 15 jours</field>
+            <field name="sequence">40</field>
+            <field name="alert_type">quote_stale</field>
+            <field name="threshold_days">15</field>
+            <field name="recipient_group_ids" eval="[Command.link(ref('safeloop_ai.group_safeloop_ai_manager'))]"/>
+        </record>
+    </data>
+</odoo>

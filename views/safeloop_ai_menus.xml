@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_safeloop_ai_root" name="SafeLoop AI" sequence="30"
+              web_icon="safeloop_ai,static/description/icon.png"
+              groups="safeloop_ai.group_safeloop_ai_user"/>
+
+    <menuitem id="menu_safeloop_ai_chat" name="Assistant" parent="menu_safeloop_ai_root"
+              action="safeloop_ai_chat_action" sequence="10"/>
+
+    <menuitem id="menu_safeloop_ai_conversations" name="Mes conversations" parent="menu_safeloop_ai_root"
+              action="safeloop_ai_conversation_action" sequence="20"/>
+
+    <menuitem id="menu_safeloop_ai_alerts" name="Alertes" parent="menu_safeloop_ai_root"
+              action="safeloop_ai_alert_action" sequence="30"/>
+
+    <menuitem id="menu_safeloop_ai_knowledge" name="Connaissances" parent="menu_safeloop_ai_root"
+              sequence="40" groups="safeloop_ai.group_safeloop_ai_manager"/>
+
+    <menuitem id="menu_safeloop_ai_documents" name="Documents internes" parent="menu_safeloop_ai_knowledge"
+              action="safeloop_ai_document_action" sequence="10"/>
+
+    <menuitem id="menu_safeloop_ai_known_errors" name="Erreurs connues" parent="menu_safeloop_ai_knowledge"
+              action="safeloop_ai_known_error_action" sequence="20"/>
+
+    <menuitem id="menu_safeloop_ai_config" name="Configuration" parent="menu_safeloop_ai_root"
+              sequence="90" groups="safeloop_ai.group_safeloop_ai_manager"/>
+
+    <menuitem id="menu_safeloop_ai_alert_rules" name="Règles d'alerte" parent="menu_safeloop_ai_config"
+              action="safeloop_ai_alert_rule_action" sequence="5"/>
+
+    <menuitem id="menu_safeloop_ai_provider" name="Fournisseurs d'IA" parent="menu_safeloop_ai_config"
+              action="safeloop_ai_provider_action" sequence="10" groups="safeloop_ai.group_safeloop_ai_admin"/>
+
+    <menuitem id="menu_safeloop_ai_tool_log" name="Journal des outils" parent="menu_safeloop_ai_config"
+              action="safeloop_ai_tool_log_action" sequence="20" groups="safeloop_ai.group_safeloop_ai_admin"/>
+
+    <menuitem id="menu_safeloop_ai_actions" name="Journal des actions" parent="menu_safeloop_ai_config"
+              action="safeloop_ai_action_action" sequence="30" groups="safeloop_ai.group_safeloop_ai_admin"/>
+</odoo>

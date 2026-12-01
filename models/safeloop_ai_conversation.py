@@ -24,6 +24,8 @@ class SafeloopAiConversation(models.Model):
     message_count = fields.Integer(compute='_compute_message_count', string='Nombre de messages')
     last_message_date = fields.Datetime(string='Dernier message', default=fields.Datetime.now, index=True)
     active = fields.Boolean(default=True)
+    provider_id = fields.Many2one('safeloop.ai.provider', string="Fournisseur d'IA", ondelete='set null',
+                                  help="Fournisseur choisi pour cette conversation (sinon celui par défaut).")
 
     @api.depends('message_ids')
     def _compute_message_count(self):
@@ -36,9 +38,23 @@ class SafeloopAiConversation(models.Model):
     @api.model
     def get_conversations(self, limit=50):
         convs = self.search([('user_id', '=', self.env.uid)], limit=limit)
-        return [{'id': c.id, 'name': c.name,
+        return [{'id': c.id, 'name': c.name, 'provider_id': c.provider_id.id or False,
                  'last_message_date': fields.Datetime.to_string(c.last_message_date)}
                 for c in convs]
+
+    @api.model
+    def get_providers(self):
+        """Fournisseurs actifs proposés dans le sélecteur (la clé n'est jamais renvoyée)."""
+        Provider = self.env['safeloop.ai.provider']
+        providers = Provider.search([])
+        default = providers[:1]
+        return {
+            'default_id': default.id or False,
+            'providers': [{
+                'id': p.id, 'name': p.name, 'model_name': p.model_name,
+                'ready': bool(p.has_api_key or p.provider_type == 'ollama'),
+            } for p in providers],
+        }
 
     def get_messages(self):
         self.ensure_one()
@@ -59,7 +75,7 @@ class SafeloopAiConversation(models.Model):
         self.write({'active': False})
         return True
 
-    def ask(self, content, page_context=None):
+    def ask(self, content, page_context=None, provider_id=None):
         """Enregistre la question de l'utilisateur, obtient la réponse de
         l'assistant et renvoie les deux messages pour l'interface."""
         self.ensure_one()
@@ -69,7 +85,20 @@ class SafeloopAiConversation(models.Model):
         if len(content) > 8000:
             raise UserError(_('Le message est trop long (8000 caractères au maximum).'))
 
-        provider = self.env['safeloop.ai.provider']._get_active_provider()
+        Provider = self.env['safeloop.ai.provider']
+        provider = Provider.browse()
+        if provider_id:
+            provider = Provider.search([('id', '=', int(provider_id))], limit=1)
+            if not provider:
+                raise UserError(_("Le fournisseur d'IA choisi n'existe plus ou a été désactivé."))
+            if not provider.has_api_key and provider.provider_type != 'ollama':
+                raise UserError(_("Le fournisseur « %s » n'a pas de clé d'API. Choisissez-en un autre.", provider.name))
+            if self.provider_id != provider:
+                self.provider_id = provider
+        elif self.provider_id and self.provider_id.active:
+            provider = self.provider_id
+        if not provider:
+            provider = Provider._get_active_provider()
         self._check_rate_limit(provider)
 
         Message = self.env['safeloop.ai.message']
@@ -85,6 +114,7 @@ class SafeloopAiConversation(models.Model):
                 'content': result['content'] or _("Je n'ai pas de réponse à proposer."),
                 'sources': result['sources'],
                 'model_name': result['model'],
+                'provider_id': provider.id,
                 'prompt_tokens': result['usage'].get('prompt_tokens', 0),
                 'completion_tokens': result['usage'].get('completion_tokens', 0),
             })
@@ -98,7 +128,7 @@ class SafeloopAiConversation(models.Model):
 
         self.last_message_date = fields.Datetime.now()
         return {
-            'conversation': {'id': self.id, 'name': self.name},
+            'conversation': {'id': self.id, 'name': self.name, 'provider_id': self.provider_id.id or False},
             'messages': [user_msg._to_ui(), answer._to_ui()],
         }
 

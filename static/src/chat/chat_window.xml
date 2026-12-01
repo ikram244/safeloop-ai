@@ -36,6 +36,19 @@
                     </button>
                     <strong class="flex-grow-1 text-truncate"
                             t-out="this.state.activeName or 'SafeLoop AI'"/>
+                    <select t-if="this.state.providers.length"
+                            class="form-select form-select-sm w-auto me-2 o_safeloop_provider_select"
+                            title="Fournisseur d'IA utilisé pour les prochaines réponses"
+                            t-att-disabled="this.state.loading"
+                            t-on-change="(ev) => this.onProviderChange(ev)">
+                        <t t-foreach="this.state.providers" t-as="provider" t-key="provider.id">
+                            <option t-att-value="provider.id"
+                                    t-att-selected="provider.id === this.state.providerId"
+                                    t-att-disabled="!provider.ready">
+                                <t t-out="provider.name"/> · <t t-out="provider.model_name"/><t t-if="!provider.ready"> (sans clé)</t>
+                            </option>
+                        </t>
+                    </select>
                     <button t-if="this.props.compact" class="btn btn-link btn-sm p-0 me-2"
                             title="Nouvelle conversation" t-on-click="() => this.newConversation()">
                         <i class="oi" data-icon="add"/>
@@ -64,6 +77,10 @@
                                     <i class="oi me-1" data-icon="warning"/>
                                 </t>
                                 <div class="o_safeloop_content" t-out="this.renderContent(message)"/>
+                                <div t-if="message.role === 'assistant' and message.provider"
+                                     class="o_safeloop_meta small text-muted mt-1">
+                                    Répondu par : <t t-out="message.provider"/><t t-if="message.model"> · <t t-out="message.model"/></t>
+                                </div>
                                 <div t-if="message.sources and message.sources.length"
                                      class="o_safeloop_sources small text-muted mt-1">
                                     Sources : <t t-out="message.sources.join(', ')"/>

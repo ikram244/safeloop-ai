@@ -44,9 +44,34 @@ class Tool:
             'function': {
                 'name': self.name,
                 'description': self.description,
-                'parameters': self.parameters,
+                'parameters': _nullable_optionals(self.parameters),
             },
         }
+
+    def call(self, env, arguments):
+        # Les paramètres envoyés à null par le modèle prennent leur valeur par défaut.
+        clean = {k: v for k, v in (arguments or {}).items() if v is not None}
+        return self.fn(env, **clean)
+
+
+def _nullable_optionals(parameters):
+    """Autorise null pour les paramètres facultatifs : certains modèles envoient
+    null au lieu d'omettre le paramètre, et les fournisseurs valident le schéma."""
+    import copy
+    params = copy.deepcopy(parameters or {'type': 'object', 'properties': {}})
+    required = set(params.get('required') or [])
+    for name, prop in (params.get('properties') or {}).items():
+        if name in required or 'type' not in prop:
+            continue
+        types = prop['type'] if isinstance(prop['type'], list) else [prop['type']]
+        if ('integer' in types or 'number' in types) and 'string' not in types:
+            types = types + ['string']  # certains modèles envoient "10" au lieu de 10
+        if 'null' not in types:
+            types = types + ['null']
+        prop['type'] = types
+        if 'enum' in prop and None not in prop['enum']:
+            prop['enum'] = list(prop['enum']) + [None]
+    return params
 
 
 def tool(name, description, parameters=None, models=(), domain='general'):

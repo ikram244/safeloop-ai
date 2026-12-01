@@ -32,6 +32,9 @@ export class SafeLoopChatWindow extends Component {
             input: "",
             loading: false,
             showHistory: !this.props.compact,
+            providers: [],
+            providerId: false,
+            defaultProviderId: false,
         });
         this.shouldScroll = true;
         this.suggestions = [
@@ -39,7 +42,10 @@ export class SafeLoopChatWindow extends Component {
             _t("Quelles factures clients sont impayées ?"),
             _t("Quels produits sont en stock faible ?"),
         ];
-        onWillStart(() => this.loadConversations(!this.props.initialQuestion));
+        onWillStart(async () => {
+            await this.loadProviders();
+            await this.loadConversations(!this.props.initialQuestion);
+        });
         onMounted(() => {
             this.scrollToBottom();
             if (this.props.initialQuestion) {
@@ -58,6 +64,23 @@ export class SafeLoopChatWindow extends Component {
     // ------------------------------------------------------------------
     // Données
     // ------------------------------------------------------------------
+    async loadProviders() {
+        const data = await this.orm.call(MODEL, "get_providers", []);
+        this.state.providers = data.providers;
+        this.state.defaultProviderId = data.default_id;
+        if (!this.state.providerId) {
+            this.state.providerId = data.default_id;
+        }
+    }
+
+    onProviderChange(ev) {
+        this.state.providerId = parseInt(ev.target.value) || this.state.defaultProviderId;
+    }
+
+    get selectedProvider() {
+        return this.state.providers.find((p) => p.id === this.state.providerId);
+    }
+
     async loadConversations(openLatest = false) {
         this.state.conversations = await this.orm.call(MODEL, "get_conversations", []);
         if (openLatest && !this.state.activeId && this.state.conversations.length) {
@@ -68,6 +91,12 @@ export class SafeLoopChatWindow extends Component {
     async openConversation(conv) {
         this.state.activeId = conv.id;
         this.state.activeName = conv.name;
+        // Chaque conversation garde le fournisseur avec lequel elle a été menée.
+        if (conv.provider_id && this.state.providers.some((p) => p.id === conv.provider_id)) {
+            this.state.providerId = conv.provider_id;
+        } else {
+            this.state.providerId = this.state.defaultProviderId;
+        }
         this.state.messages = await this.orm.call(MODEL, "get_messages", [[conv.id]]);
         if (this.props.compact) {
             this.state.showHistory = false;
@@ -80,6 +109,7 @@ export class SafeLoopChatWindow extends Component {
         this.state.activeName = "";
         this.state.messages = [];
         this.state.input = "";
+        this.state.providerId = this.state.defaultProviderId;
         if (this.props.compact) {
             this.state.showHistory = false;
         }
@@ -116,6 +146,7 @@ export class SafeLoopChatWindow extends Component {
             }
             const result = await this.orm.call(MODEL, "ask", [[this.state.activeId], content], {
                 page_context: pageContext || false,
+                provider_id: this.state.providerId || false,
             });
             this.state.messages.pop();
             this.state.messages.push(...result.messages);

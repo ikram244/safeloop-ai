@@ -14,6 +14,7 @@ class SafeloopAiMessage(models.Model):
     content = fields.Text(string='Contenu')
     sources = fields.Json(string='Sources')
     model_name = fields.Char(string='Modèle')
+    provider_id = fields.Many2one('safeloop.ai.provider', string="Fournisseur d'IA", ondelete='set null')
     prompt_tokens = fields.Integer()
     completion_tokens = fields.Integer()
     action_ids = fields.One2many('safeloop.ai.action', 'message_id', string='Actions proposées')
@@ -26,5 +27,7 @@ class SafeloopAiMessage(models.Model):
             'content': self.content or '',
             'sources': self.sources or [],
             'actions': self.action_ids._to_ui(),
+            'provider': self.provider_id.sudo().name or False,
+            'model': self.model_name or False,
             'date': fields.Datetime.to_string(self.create_date),
         }

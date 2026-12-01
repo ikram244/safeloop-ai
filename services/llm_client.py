@@ -94,6 +94,10 @@ class LLMClient:
                 )
             duration_ms = int((time.monotonic() - start) * 1000)
 
+            if (resp.status_code == 400 and attempt <= 2
+                    and 'tool call validation failed' in resp.text.lower()):
+                _logger.info('SafeLoop AI: appel d\'outil mal formé refusé par le fournisseur, nouvel essai')
+                continue
             if resp.status_code == 429 and attempt <= retries:
                 # Limite de débit : on attend un peu et on réessaie une fois.
                 wait = min(float(resp.headers.get('retry-after', 2) or 2), 10)

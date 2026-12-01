@@ -189,7 +189,7 @@ class Orchestrator:
             try:
                 # Point de sauvegarde : une erreur dans l'outil n'annule pas la conversation.
                 with self.env.cr.savepoint():
-                    data = tool.fn(self.tool_env, **arguments)
+                    data = tool.call(self.tool_env, arguments)
                 result = {'ok': True, 'donnees': data}
             except TypeError as exc:
                 result = {'ok': False, 'erreur': f"Paramètres invalides : {exc}"}

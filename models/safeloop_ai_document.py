@@ -139,10 +139,22 @@ class SafeloopAiDocument(models.Model):
             self.action_index()
         return res
 
+    def _file_bytes(self):
+        """Octets bruts du fichier. Odoo 20 renvoie un objet BinaryValue (attribut
+        ``content``) ; les versions précédentes renvoyaient du base64."""
+        value = self.file
+        if not value:
+            return b'', ''
+        if hasattr(value, 'content'):
+            return bytes(value.content or b''), getattr(value, 'filename', '') or ''
+        if isinstance(value, str):
+            value = value.encode()
+        return base64.b64decode(value), ''
+
     def _extract_sections(self):
         self.ensure_one()
-        data = base64.b64decode(self.file or b'')
-        name = (self.filename or self.name or '').lower()
+        data, binary_name = self._file_bytes()
+        name = (self.filename or binary_name or self.name or '').lower()
         if name.endswith('.pdf') or data[:4] == b'%PDF':
             return _extract_pdf(data)
         if name.endswith('.docx') or data[:2] == b'PK':
